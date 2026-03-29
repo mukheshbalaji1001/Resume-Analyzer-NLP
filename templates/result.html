@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Results — ATS Analyzer</title>
+<meta name="description" content="AI Resume Analyzer results: ATS score, skill match, and recruiter decision.">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="topbar-logo" href="/">
+    <div class="topbar-dot"></div>
+    ATS Analyzer
+  </a>
+  <div class="topbar-links">
+    <a class="topbar-link" href="/">Home</a>
+    <a class="topbar-btn" href="/upload">New Analysis</a>
+  </div>
+</nav>
+
+<div class="page-results">
+  <a class="back-link" href="/upload">← New analysis</a>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 1 — DECISION BANNER (most important)
+  ════════════════════════════════════════════════════════ -->
+  <div class="decision-banner"
+       style="background:{{ results.decision_bg }};
+              border-color:{{ results.decision_border }};
+              color:{{ results.decision_color }}">
+    <div class="decision-left">
+      <div class="decision-eyebrow">Recruiter Decision</div>
+      <div class="decision-label">{{ results.decision }}</div>
+      <div class="decision-desc">{{ results.decision_desc }}</div>
+      <div class="decision-basis">{{ results.decision_basis }}</div>
+      {% if results.is_fresher %}
+      <div style="margin-top:10px;font-size:11px;font-weight:600;
+                  opacity:.7;font-family:'JetBrains Mono',monospace">
+        ✓ Fresher profile — project bonus applied
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="decision-scores">
+      <!-- ATS Score Ring -->
+      <div class="dscore">
+        <div class="dscore-label">ATS Score</div>
+        <div class="dscore-val" style="color:{{ results.ats_ranking_color }}">
+          {{ results.ats_score }}%
+        </div>
+      </div>
+
+      {% if results.job_desc_provided %}
+      <div class="dscore">
+        <div class="dscore-label">Skill Match</div>
+        <div class="dscore-val" style="color:{{ results.decision_color }}">
+          {{ results.skill_match }}%
+        </div>
+      </div>
+      <div class="dscore">
+        <div class="dscore-label">TF-IDF</div>
+        <div class="dscore-val" style="color:{{ results.decision_color }}">
+          {{ results.match_score }}%
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="dscore">
+        <div class="dscore-label">Resume</div>
+        <div class="dscore-val" style="color:{{ results.decision_color }}">
+          {{ results.score }}<span style="font-size:13px;font-weight:400">/100</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TWO-COLUMN GRID -->
+  <div class="results-grid">
+
+    <!-- ══════════════ MAIN COLUMN ══════════════ -->
+    <div class="results-main">
+
+      <!-- ── SCORE BREAKDOWN ── -->
+      <div class="card" style="animation-delay:.05s">
+        <div class="card-header">
+          <span class="card-title">Score Breakdown</span>
+          <span class="card-badge"
+                style="background:{{ results.status_color }}18;
+                       color:{{ results.status_color }};
+                       border:1px solid {{ results.status_color }}40">
+            {{ results.status }}
+          </span>
+        </div>
+
+        <!-- Three score tiles -->
+        <div class="score-tiles" style="margin-bottom:20px">
+          <div class="score-tile">
+            <div class="score-tile-val" style="color:var(--accent)">
+              {{ results.skill_score_ats }}%
+            </div>
+            <div class="score-tile-label">Skill Match</div>
+          </div>
+          <div class="score-tile">
+            <div class="score-tile-val" style="color:var(--green)">
+              {{ results.keyword_score }}%
+            </div>
+            <div class="score-tile-label">Coverage</div>
+          </div>
+          <div class="score-tile">
+            <div class="score-tile-val" style="color:var(--text)">
+              {{ results.structure_score }}%
+            </div>
+            <div class="score-tile-label">Structure</div>
+          </div>
+        </div>
+
+        <!-- Progress bars -->
+        <div class="prog-row">
+          <div class="prog-header">
+            <span>Skills detected</span>
+            <span class="prog-pct">{{ results.skill_score }}/40</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill blue"
+                 style="width:{{ (results.skill_score/40*100)|round }}%"></div>
+          </div>
+        </div>
+        <div class="prog-row">
+          <div class="prog-header">
+            <span>Experience</span>
+            <span class="prog-pct">{{ results.exp_score }}/25</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill {% if results.exp_score == 25 %}green{% else %}red{% endif %}"
+                 style="width:{{ (results.exp_score/25*100)|round }}%"></div>
+          </div>
+        </div>
+        <div class="prog-row">
+          <div class="prog-header">
+            <span>Education</span>
+            <span class="prog-pct">{{ results.edu_score }}/20</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill blue"
+                 style="width:{{ (results.edu_score/20*100)|round }}%"></div>
+          </div>
+        </div>
+        <div class="prog-row">
+          <div class="prog-header">
+            <span>Formatting</span>
+            <span class="prog-pct">{{ results.format_score }}/15</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill {% if results.format_score == 15 %}green{% else %}yellow{% endif %}"
+                 style="width:{{ (results.format_score/15*100)|round }}%"></div>
+          </div>
+        </div>
+
+        {% if results.job_desc_provided %}
+        <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border)">
+          <div class="prog-row" style="margin-bottom:0">
+            <div class="prog-header">
+              <span style="font-weight:600;color:var(--text)">TF-IDF Similarity
+                <span style="font-size:11px;font-weight:400;color:var(--text3);margin-left:6px">
+                  (semantic alignment with JD)
+                </span>
+              </span>
+              <span class="prog-pct">{{ results.match_score }}%</span>
+            </div>
+            <div class="prog-track" style="height:9px">
+              <div class="prog-fill purple"
+                   style="width:{{ results.match_score }}%"></div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ── WHY THIS DECISION ── -->
+      <div class="card" style="animation-delay:.1s">
+        <div class="card-header">
+          <span class="card-title">Why This Decision</span>
+          <span style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace">
+            {{ results.ats_passing|length }} pass · {{ results.ats_reasons|length }} fail
+          </span>
+        </div>
+        <div class="reason-list">
+          {% for item in results.ats_passing %}
+          <div class="reason-item pass">
+            <span class="reason-icon">✓</span>
+            <span class="reason-text">{{ item }}</span>
+          </div>
+          {% endfor %}
+          {% for item in results.ats_reasons %}
+          <div class="reason-item fail">
+            <span class="reason-icon">✗</span>
+            <span class="reason-text">{{ item }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- ── SKILLS ANALYSIS ── -->
+      <div class="card" style="animation-delay:.15s">
+        <div class="card-header">
+          <span class="card-title">Skills Analysis</span>
+          <span class="card-badge"
+                style="background:var(--accent-light);color:var(--accent);
+                       border:1px solid var(--accent-mid)">
+            {{ results.found_skills|length }} detected
+          </span>
+        </div>
+
+        {% if results.matched_skills %}
+        <div class="skill-sublabel" style="color:var(--green)">
+          ✓ Matched from JD
+          <span class="skill-count"
+                style="background:var(--green-light);
+                       color:var(--green);
+                       border:1px solid var(--green-mid)">
+            {{ results.matched_skills|length }}
+          </span>
+        </div>
+        <div class="tag-group" style="margin-bottom:18px">
+          {% for skill in results.matched_skills %}
+            <span class="tag matched">{{ skill }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if results.missing_skills %}
+        <div class="skill-sublabel" style="color:var(--red)">
+          ✗ Missing from JD
+          <span class="skill-count"
+                style="background:var(--red-light);
+                       color:var(--red);
+                       border:1px solid var(--red-mid)">
+            {{ results.missing_skills|length }}
+          </span>
+        </div>
+        <div class="tag-group" style="margin-bottom:18px">
+          {% for skill in results.missing_skills %}
+            <span class="tag missing">{{ skill }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="skill-sublabel" style="color:var(--text3)">
+          All detected skills
+          <span class="skill-count"
+                style="background:var(--surface2);
+                       color:var(--text3);
+                       border:1px solid var(--border)">
+            {{ results.found_skills|length }}
+          </span>
+        </div>
+        <div class="tag-group">
+          {% for skill in results.found_skills %}
+            <span class="tag found">{{ skill }}</span>
+          {% else %}
+            <span class="empty">No skills detected</span>
+          {% endfor %}
+        </div>
+
+        {% if not results.job_desc_provided %}
+        <p style="font-size:12px;color:var(--text3);margin-top:14px;
+                  background:var(--yellow-light);border:1px solid var(--yellow-mid);
+                  border-radius:8px;padding:10px 13px;font-weight:500">
+          ⚠️ Upload with a job description to see matched and missing skills.
+          <a href="/upload" style="color:var(--accent);font-weight:600">Try again →</a>
+        </p>
+        {% endif %}
+      </div>
+
+      <!-- ── KEYWORD DENSITY ── -->
+      {% if results.keyword_density %}
+      <div class="card" style="animation-delay:.2s">
+        <div class="card-header">
+          <span class="card-title">Keyword Frequency</span>
+          <span style="font-size:11px;color:var(--text3);
+                       font-family:'JetBrains Mono',monospace">
+            top {{ results.keyword_density|length }} keywords
+          </span>
+        </div>
+        <div class="density-grid">
+          {% for skill, count in results.keyword_density.items() %}
+          <div class="density-row">
+            <span class="density-label">{{ skill }}</span>
+            <div class="prog-track">
+              <div class="prog-fill blue"
+                   style="width:{{ [count*20,100]|min }}%"></div>
+            </div>
+            <span class="density-count">{{ count }}×</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div><!-- /results-main -->
+
+    <!-- ══════════════ SIDE COLUMN ══════════════ -->
+    <div class="results-side">
+
+      <!-- ── ATS SCORE CARD ── -->
+      <div class="card" style="animation-delay:.05s">
+        <div class="card-header">
+          <span class="card-title">ATS Score</span>
+          <span class="card-badge"
+                style="background:{{ results.ats_ranking_color }}18;
+                       color:{{ results.ats_ranking_color }};
+                       border:1px solid {{ results.ats_ranking_color }}40">
+            {{ results.ats_ranking }}
+          </span>
+        </div>
+
+        <!-- Big ATS number with SVG ring -->
+        <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+          <!-- SVG Ring -->
+          <div style="position:relative;width:80px;height:80px;flex-shrink:0">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <!-- Track -->
+              <circle cx="40" cy="40" r="32"
+                      fill="none"
+                      stroke="var(--surface3)"
+                      stroke-width="7"/>
+              <!-- Fill -->
+              <circle cx="40" cy="40" r="32"
+                      fill="none"
+                      stroke="{{ results.ats_ranking_color }}"
+                      stroke-width="7"
+                      stroke-linecap="round"
+                      stroke-dasharray="201"
+                      stroke-dashoffset="{{ (1 - results.ats_score/100) * 201 }}"
+                      transform="rotate(-90 40 40)"
+                      style="transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)"/>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;
+                        align-items:center;justify-content:center">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:17px;
+                           font-weight:700;color:var(--text);line-height:1">
+                {{ results.ats_score }}
+              </span>
+              <span style="font-size:10px;color:var(--text3);font-weight:500">%</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:22px;font-weight:800;color:{{ results.ats_ranking_color }};
+                        letter-spacing:-0.5px;margin-bottom:2px">
+              {{ results.ats_ranking }}
+            </div>
+            <div style="font-size:12px;color:var(--text3)">ATS compatibility</div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div>Skill Match &nbsp; {{ results.skill_score_ats }}%</div>
+          <div>Coverage &nbsp;&nbsp;&nbsp; {{ results.keyword_score }}%</div>
+          <div>Structure &nbsp;&nbsp;&nbsp; {{ results.structure_score }}%</div>
+          {% if results.job_desc_provided %}
+          <div>TF-IDF &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {{ results.match_score }}%</div>
+          {% endif %}
+          <div class="formula-result">{{ results.ats_formula }} = {{ results.ats_score }}%</div>
+        </div>
+
+        {% if results.is_fresher %}
+        <div class="fresher-pill">✓ Fresher profile — project bonus applied</div>
+        {% endif %}
+      </div>
+
+      <!-- ── RESUME STRUCTURE ── -->
+      <div class="card" style="animation-delay:.1s">
+        <div class="card-header">
+          <span class="card-title">Resume Structure</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                       color:var(--text3)">
+            {{ results.structure_score }}/100
+          </span>
+        </div>
+        <div class="section-grid">
+          {% for section, found in results.sections.items() %}
+          <div class="section-badge {% if found %}ok{% else %}bad{% endif %}">
+            <span class="section-icon">{% if found %}✓{% else %}✗{% endif %}</span>
+            <span class="section-name">{{ section|capitalize }}</span>
+            {% if section in results.section_scores %}
+            <span class="section-score">{{ results.section_scores[section] }}/25</span>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- ── DETECTED ROLE ── -->
+      <div class="card" style="animation-delay:.15s">
+        <div class="card-header">
+          <span class="card-title">Detected Role</span>
+        </div>
+        <div style="margin-bottom:14px">
+          <div class="role-badge">
+            {{ results.detected_role }}
+          </div>
+          <div style="font-size:12px;color:var(--text3);margin-top:8px">
+            {{ results.total_words }} words · {% if results.is_fresher %}Fresher{% else %}Experienced{% endif %} profile
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div style="font-size:10px;font-weight:700;color:var(--text3);
+                    letter-spacing:1px;text-transform:uppercase;
+                    font-family:'JetBrains Mono',monospace;
+                    margin:12px 0 9px">
+          Role Tips
+        </div>
+        {% for tip in results.role_suggestions %}
+        <div style="display:flex;gap:8px;padding:6px 0;
+                    font-size:12px;color:var(--text2);
+                    border-bottom:1px solid var(--border)">
+          <span style="color:var(--accent);flex-shrink:0;font-weight:700">→</span>
+          <span>{{ tip }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- ── QUICK INSIGHTS ── -->
+      <div class="card" style="animation-delay:.2s">
+        <div class="card-header">
+          <span class="card-title">Quick Insights</span>
+        </div>
+        <div class="insight-list">
+          {% for suggestion in results.suggestions %}
+          <div class="insight-item">
+            <span class="insight-bullet">→</span>
+            <span>{{ suggestion }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <a href="/suggestions/{{ result_id }}"
+             style="font-size:12px;color:var(--accent);
+                    text-decoration:none;font-weight:700;
+                    display:flex;align-items:center;gap:5px">
+            View full suggestions
+            <span>→</span>
+          </a>
+        </div>
+      </div>
+
+    </div><!-- /results-side -->
+  </div><!-- /results-grid -->
+</div><!-- /page-results -->
+
+<script>
+// Animate progress bars on load
+document.addEventListener('DOMContentLoaded', () => {
+  const fills = document.querySelectorAll('.prog-fill');
+  fills.forEach(el => {
+    const w = el.style.width;
+    el.style.width = '0%';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => { el.style.width = w; });
+    });
+  });
+});
+</script>
+</body>
+</html>

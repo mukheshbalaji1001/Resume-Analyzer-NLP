@@ -1,0 +1,8 @@
+flask
+PyPDF2
+python-docx
+pdfplumber
+scikit-learn
+nltk
+numpy
+pandas

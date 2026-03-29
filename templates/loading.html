@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analyzing — ATS Analyzer</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="topbar-logo" href="/">
+    <div class="topbar-dot"></div>
+    ATS Analyzer
+  </a>
+</nav>
+
+<div class="loading-page">
+
+  <!-- Score Preview -->
+  <div class="score-preview">
+    <div class="score-preview-label">your score</div>
+    <div class="gauge-wrap">
+      <div class="gauge-bg"><div class="gauge-fill"></div></div>
+      <div class="gauge-needle"></div>
+      <div class="gauge-dot"></div>
+    </div>
+    <div class="gauge-score" id="scoreNum">--<span>/100</span></div>
+    <div class="gauge-sub">calculating...</div>
+    <div class="cat-row"><span class="cat-name">skills</span><div class="cat-bar"><div class="cat-fill" id="b1"></div></div></div>
+    <div class="cat-row"><span class="cat-name">structure</span><div class="cat-bar"><div class="cat-fill" id="b2"></div></div></div>
+    <div class="cat-row"><span class="cat-name">ats score</span><div class="cat-bar"><div class="cat-fill" id="b3"></div></div></div>
+    <div class="cat-row"><span class="cat-name">job match</span><div class="cat-bar"><div class="cat-fill" id="b4"></div></div></div>
+  </div>
+
+  <!-- Steps -->
+  <div class="steps-side">
+    <h2>Analyzing resume</h2>
+    <span class="steps-subtext">please wait · processing</span>
+
+    <div class="step-row" id="s1">
+      <div class="step-num" id="n1">01</div>
+      <div class="step-info">
+        <div class="step-name">Parsing resume</div>
+        <div class="step-sub">extracting text from PDF/DOCX</div>
+      </div>
+      <span class="step-pill waiting" id="p1">waiting</span>
+    </div>
+    <div class="step-row" id="s2">
+      <div class="step-num" id="n2">02</div>
+      <div class="step-info">
+        <div class="step-name">Extracting skills</div>
+        <div class="step-sub">synonym normalization + inference</div>
+      </div>
+      <span class="step-pill waiting" id="p2">waiting</span>
+    </div>
+    <div class="step-row" id="s3">
+      <div class="step-num" id="n3">03</div>
+      <div class="step-info">
+        <div class="step-name">ATS simulation</div>
+        <div class="step-sub">skill × 0.4 + coverage × 0.2 + structure × 0.2 + tfidf × 0.2</div>
+      </div>
+      <span class="step-pill waiting" id="p3">waiting</span>
+    </div>
+    <div class="step-row" id="s4">
+      <div class="step-num" id="n4">04</div>
+      <div class="step-info">
+        <div class="step-name">TF-IDF job match</div>
+        <div class="step-sub">cosine similarity with JD</div>
+      </div>
+      <span class="step-pill waiting" id="p4">waiting</span>
+    </div>
+    <div class="step-row" id="s5">
+      <div class="step-num" id="n5">05</div>
+      <div class="step-info">
+        <div class="step-name">Recruiter decision</div>
+        <div class="step-sub">shortlist / maybe / reject</div>
+      </div>
+      <span class="step-pill waiting" id="p5">waiting</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const RESULT_URL = '/results/{{ result_id }}';
+
+function run(n) {
+  document.getElementById('s'+n).classList.add('running');
+  const ni = document.getElementById('n'+n);
+  ni.className = 'step-num running';
+  ni.innerHTML = '<div class="spin-mini"></div>';
+  const pi = document.getElementById('p'+n);
+  pi.className = 'step-pill running';
+  pi.textContent = 'running';
+}
+function done(n) {
+  const si = document.getElementById('s'+n);
+  si.classList.remove('running'); si.classList.add('done');
+  const ni = document.getElementById('n'+n);
+  ni.className = 'step-num done'; ni.textContent = '✓';
+  const pi = document.getElementById('p'+n);
+  pi.className = 'step-pill done'; pi.textContent = 'done';
+}
+
+const starts = [300, 900, 1600, 2300, 3000];
+const ends   = [800,1500, 2200, 2900, 3700];
+[1,2,3,4,5].forEach((s,i) => {
+  setTimeout(() => run(s), starts[i]);
+  setTimeout(() => done(s), ends[i]);
+});
+
+setTimeout(() => { document.getElementById('b1').style.width='85%'; }, 1000);
+setTimeout(() => { document.getElementById('b2').style.width='75%'; }, 1800);
+setTimeout(() => { document.getElementById('b3').style.width='70%'; }, 2500);
+setTimeout(() => { document.getElementById('b4').style.width='65%'; }, 3200);
+
+let c = 0;
+setTimeout(() => {
+  const el = document.getElementById('scoreNum');
+  const iv = setInterval(() => {
+    c += 2; if(c >= 85){ c = 85; clearInterval(iv); }
+    el.innerHTML = c + '<span>/100</span>';
+  }, 25);
+}, 800);
+
+setTimeout(() => { window.location.href = RESULT_URL; }, 4600);
+</script>
+</body>
+</html>

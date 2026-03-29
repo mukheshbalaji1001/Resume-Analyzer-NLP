@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suggestions — ATS Analyzer</title>
+<meta name="description" content="Improvement suggestions for your resume based on ATS analysis.">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <a class="topbar-logo" href="/">
+    <div class="topbar-dot"></div>
+    ATS Analyzer
+  </a>
+  <div class="topbar-links">
+    <a class="topbar-link" href="/">Home</a>
+    <a class="topbar-btn" href="/upload">New Analysis</a>
+  </div>
+</nav>
+
+<div class="page-suggestions">
+  <a class="back-link" href="javascript:history.back()">← Back to results</a>
+
+  <div class="page-title">Improvement Suggestions</div>
+  <span class="page-sub">
+    {{ results.detected_role }} · ATS {{ results.ats_score }}% · {{ results.decision }}
+  </span>
+
+  <!-- Decision strip -->
+  <div style="background:{{ results.decision_bg }};
+              border:1.5px solid {{ results.decision_border }};
+              border-radius:var(--radius-lg);
+              padding:16px 20px;
+              display:flex;align-items:center;gap:14px;
+              margin-bottom:28px">
+    <div style="font-size:20px;font-weight:900;
+                color:{{ results.decision_color }};letter-spacing:-0.5px">
+      {{ results.decision }}
+    </div>
+    <div style="width:1px;height:28px;background:{{ results.decision_border }};flex-shrink:0"></div>
+    <div style="font-size:13px;color:{{ results.decision_color }};opacity:.8;font-weight:500">
+      {{ results.decision_desc }}
+    </div>
+    <div style="margin-left:auto;font-family:'JetBrains Mono',monospace;
+                font-size:10px;color:{{ results.decision_color }};opacity:.55">
+      {{ results.decision_basis }}
+    </div>
+  </div>
+
+  <!-- SKILLS TO ADD -->
+  {% if results.missing_skills %}
+  <div class="sug-section">
+    <div class="sug-section-title">🔧 Skills to Add</div>
+    {% for skill in results.missing_skills %}
+    <div class="sug-item">
+      <span style="color:var(--red);font-weight:800;font-size:13px;flex-shrink:0;margin-top:1px">+</span>
+      <span>Add <strong>{{ skill }}</strong> to your skills section — it's required by the JD</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- GENERAL IMPROVEMENTS -->
+  <div class="sug-section">
+    <div class="sug-section-title">📋 General Improvements</div>
+    {% for suggestion in results.suggestions %}
+    <div class="sug-item">
+      <span class="sug-arrow">→</span>
+      <span>{{ suggestion }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- RESUME STRUCTURE -->
+  <div class="sug-section">
+    <div class="sug-section-title">🏗 Resume Structure</div>
+    {% for section, found in results.sections.items() %}
+    <div class="sug-item">
+      <span style="color:{% if found %}var(--green){% else %}var(--red){% endif %};
+                   font-weight:800;font-size:13px;flex-shrink:0;margin-top:1px">
+        {% if found %}✓{% else %}✗{% endif %}
+      </span>
+      {% if found %}
+      <span><strong>{{ section|capitalize }}</strong> section is present — ensure it has strong content with measurable outcomes</span>
+      {% else %}
+      <span>Add a <strong>{{ section|capitalize }}</strong> section — currently missing <span style="color:var(--red);font-weight:600">(-25 ATS points)</span></span>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ROLE-SPECIFIC TIPS -->
+  <div class="sug-section">
+    <div class="sug-section-title">🎯 {{ results.detected_role }} Tips</div>
+    {% for tip in results.role_suggestions %}
+    <div class="sug-item">
+      <span class="sug-arrow">→</span>
+      <span>{{ tip }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ATS FORMULA CARD -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">How Your ATS Score Was Calculated</span>
+    </div>
+    <div class="formula-box">
+      <div>Skill Match ×0.50  →  {{ results.skill_score_ats }}% × 0.50 = {{ (results.skill_score_ats * 0.50)|round(1) }}</div>
+      {% if results.job_desc_provided %}
+      <div>TF-IDF      ×0.25  →  {{ results.match_score }}% × 0.25 = {{ (results.match_score * 0.25)|round(1) }}</div>
+      {% endif %}
+      <div>Coverage    ×0.15  →  {{ results.keyword_score }}% × 0.15 = {{ (results.keyword_score * 0.15)|round(1) }}</div>
+      <div>Structure   ×0.10  →  {{ results.structure_score }}% × 0.10 = {{ (results.structure_score * 0.10)|round(1) }}</div>
+      <div class="formula-result">{{ results.ats_formula }} = {{ results.ats_score }}%</div>
+    </div>
+    <p style="font-size:12px;color:var(--text3);margin-top:4px;line-height:1.6">
+      Skill match is weighted most heavily (50%) because recruiters care about
+      actual technical alignment. Structure only contributes 10% — good headings
+      alone cannot compensate for missing skills.
+    </p>
+  </div>
+
+</div>
+</body>
+</html>
