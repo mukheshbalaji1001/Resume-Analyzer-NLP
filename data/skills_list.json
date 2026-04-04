@@ -1,57 +1,10 @@
 {
-  "programming_languages": [
-    "python", "java", "javascript", "typescript",
-    "c++", "c#", "ruby", "php", "swift", "kotlin",
-    "scala", "golang", "rust", "matlab", "r"
-  ],
-  "web_development": [
-    "html", "css", "react", "angular", "vuejs",
-    "nodejs", "bootstrap", "tailwind", "jquery",
-    "sass", "nextjs", "gatsby"
-  ],
-  "frameworks": [
-    "flask", "django", "fastapi", "spring",
-    "express", "laravel", "rails"
-  ],
-  "databases": [
-    "sql", "mysql", "postgresql", "mongodb",
-    "firebase", "redis", "sqlite", "oracle",
-    "cassandra", "dynamodb"
-  ],
-  "ml_ai": [
-    "machine learning", "deep learning",
-    "tensorflow", "pytorch", "keras",
-    "scikit-learn", "pandas", "numpy",
-    "data analysis", "data science",
-    "data preprocessing", "classification",
-    "regression", "clustering", "nlp",
-    "computer vision", "lstm", "random forest",
-    "neural network", "bert", "transformers",
-    "natural language processing", "xgboost"
-  ],
-  "cloud_devops": [
-    "aws", "azure", "gcp", "docker",
-    "kubernetes", "linux", "jenkins",
-    "hadoop", "spark", "kafka",
-    "terraform", "ansible", "git", "github"
-  ],
-  "concepts": [
-    "data structures", "algorithms",
-    "object oriented programming",
-    "rest api", "restful", "graphql",
-    "unit testing", "debugging",
-    "agile", "scrum", "microservices",
-    "system design", "design patterns",
-    "operating systems", "computer networks"
-  ],
-  "tools": [
-    "chart.js", "ipfs", "wireshark",
-    "cisco", "postman", "jira", "figma",
-    "tableau", "jupyter", "pycharm"
-  ],
-  "soft_skills": [
-    "communication", "teamwork",
-    "leadership", "problem solving",
-    "critical thinking", "time management"
-  ]
+    "programming_languages": ["python", "java", "javascript", "c++", "c", "c#", "ruby", "go", "swift", "kotlin", "php", "rust", "typescript", "scala", "r", "perl", "bash", "shell"],
+    "backend": ["flask", "django", "fastapi", "spring boot", "nodejs", "express", "laravel", "rails", "asp.net", "hibernate", "rest api", "graphql", "microservices"],
+    "frontend": ["react", "angular", "vue", "html", "css", "tailwind", "bootstrap", "jquery", "sass", "webpack", "nextjs", "svelte"],
+    "databases": ["mysql", "postgresql", "mongodb", "sqlite", "redis", "oracle", "mariadb", "cassandra", "elastic search", "dynamodb", "firebase"],
+    "ai_ml_data": ["machine learning", "deep learning", "nlp", "tensorflow", "pytorch", "keras", "scikit-learn", "pandas", "numpy", "opencv", "nltk", "spacy", "power bi", "tableau", "spark", "hadoop", "spark mllib"],
+    "cloud_devops": ["aws", "azure", "gcp", "docker", "kubernetes", "jenkins", "terraform", "ansible", "git", "github", "gitlab", "cicd", "heroku", "netlify"],
+    "concepts": ["oops", "object oriented programming", "data structures", "algorithms", "dsa", "operating systems", "computer networks", "dbms", "sdlc", "agile", "scrum", "rest", "cruid", "authentication", "authorization"],
+    "soft_skills": ["communication", "problem solving", "teamwork", "leadership", "time management", "analytical thinking", "critical thinking", "creativity"]
 }
